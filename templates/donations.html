@@ -1,0 +1,26 @@
+<h2>Donate Food</h2>
+<form id="donate-form">
+    Name: <input type="text" name="name"><br>
+    Food Type: <input type="text" name="food_type"><br>
+    Quantity (kg): <input type="number" name="quantity_kg"><br>
+    Latitude: <input type="text" name="lat"><br>
+    Longitude: <input type="text" name="lon"><br>
+    Freshness (0-1): <input type="text" name="freshness"><br>
+    <button type="submit">Submit Donation</button>
+</form>
+
+<div id="donation-success"></div>
+
+<script>
+document.getElementById('donate-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    let data = {};
+    this.querySelectorAll('input').forEach(input => data[input.name] = input.value);
+    fetch('/api/donate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    }).then(res => res.json())
+      .then(resp => document.getElementById('donation-success').innerText = 'Donation Submitted!');
+});
+</script>

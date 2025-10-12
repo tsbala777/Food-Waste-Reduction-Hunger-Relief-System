@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - FoodLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <h3 class="text-white mb-4">🛡️ Admin Panel</h3>
+                <a href="/">🏠 Home</a>
+                <a href="#donations-section">📦 Donations</a>
+                <a href="#needs-section">🆘 Needs</a>
+                <a href="#charts-section">📊 Statistics</a>
+                <a href="#matches-section">🔗 Matches</a>
+                <a href="#heatmap-section">🗺️ Priority Map</a>
+                <hr style="border-color: rgba(255,255,255,0.3); margin: 20px 0;">
+                <a href="/auth/profile">👤 Profile</a>
+                <a href="/auth/logout" style="background: rgba(239, 68, 68, 0.3);">🚪 Logout</a>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                <h1 class="mb-4">Admin Dashboard</h1>
+                
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Total Donations</h5>
+                            <h2 id="total-donations">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Total Needs</h5>
+                            <h2 id="total-needs">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Total Quantity (kg)</h5>
+                            <h2 id="total-quantity">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>People Helped</h5>
+                            <h2 id="total-people">0</h2>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div id="charts-section" class="mb-5">
+                    <h2 class="mb-3">📊 Statistics & Analytics</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Donations by Food Type</h5>
+                                    <div class="chart-container">
+                                        <canvas id="donationsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Needs by Urgency Level</h5>
+                                    <div class="chart-container">
+                                        <canvas id="needsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Donations Table -->
+                <div id="donations-section" class="mb-5">
+                    <h2 class="mb-3">📦 All Donations</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Timestamp</th>
+                                            <th>Donor</th>
+                                            <th>Food Type</th>
+                                            <th>Quantity (kg)</th>
+                                            <th>Freshness</th>
+                                            <th>Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="donations-table-body">
+                                        <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Needs Table -->
+                <div id="needs-section" class="mb-5">
+                    <h2 class="mb-3">🆘 All Needs</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Timestamp</th>
+                                            <th>Organization</th>
+                                            <th>Need Description</th>
+                                            <th>People Count</th>
+                                            <th>Urgency</th>
+                                            <th>Priority Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="needs-table-body">
+                                        <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Matches Section -->
+                <div id="matches-section" class="mb-5">
+                    <h2 class="mb-3">🔗 Donation Matches</h2>
+                    <button class="btn btn-primary mb-3" onclick="loadMatches()">Generate Matches</button>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="match-stats" class="alert alert-info" style="display:none;">
+                                <h5>Matching Statistics</h5>
+                                <p id="match-summary"></p>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Need ID</th>
+                                            <th>Organization</th>
+                                            <th>Need</th>
+                                            <th>People</th>
+                                            <th>Priority</th>
+                                            <th>Donation ID</th>
+                                            <th>Donor</th>
+                                            <th>Food Type</th>
+                                            <th>Quantity (kg)</th>
+                                            <th>Freshness</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matches-table-body">
+                                        <tr><td colspan="10" class="text-center">Click "Generate Matches" to see results</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Priority Heatmap -->
+                <div id="heatmap-section" class="mb-5">
+                    <h2 class="mb-3">🗺️ Priority Heatmap</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <iframe id="heatmap-frame" src="/admin/heatmap" style="width:100%; height:600px; border:none;"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load donations
+        async function loadDonations() {
+            try {
+                const response = await fetch('/api/donations');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const tbody = document.getElementById('donations-table-body');
+                    tbody.innerHTML = '';
+                    
+                    result.data.forEach(donation => {
+                        const row = `
+                            <tr>
+                                <td>${donation.id}</td>
+                                <td>${donation.timestamp}</td>
+                                <td>${donation.name}</td>
+                                <td>${donation.food_type}</td>
+                                <td>${donation.quantity_kg}</td>
+                                <td>${(donation.freshness * 100).toFixed(0)}%</td>
+                                <td>${donation.lat.toFixed(4)}, ${donation.lon.toFixed(4)}</td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    document.getElementById('total-donations').textContent = result.count;
+                }
+            } catch (error) {
+                console.error('Error loading donations:', error);
+            }
+        }
+        
+        // Load needs
+        async function loadNeeds() {
+            try {
+                const response = await fetch('/api/needs');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const tbody = document.getElementById('needs-table-body');
+                    tbody.innerHTML = '';
+                    
+                    result.data.forEach(need => {
+                        const urgencyBadge = need.urgency === 3 ? 'danger' : need.urgency === 2 ? 'warning' : 'info';
+                        const row = `
+                            <tr>
+                                <td>${need.id}</td>
+                                <td>${need.timestamp}</td>
+                                <td>${need.org_name}</td>
+                                <td>${need.need_description}</td>
+                                <td>${need.people_count}</td>
+                                <td><span class="badge bg-${urgencyBadge}">${need.urgency}</span></td>
+                                <td><strong>${need.priority_score.toFixed(2)}</strong></td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    document.getElementById('total-needs').textContent = result.count;
+                }
+            } catch (error) {
+                console.error('Error loading needs:', error);
+            }
+        }
+        
+        // Load statistics and charts
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/statistics');
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update stats cards
+                    document.getElementById('total-quantity').textContent = result.donations.total_quantity.toFixed(1) + ' kg';
+                    document.getElementById('total-people').textContent = result.needs.total_people;
+                    
+                    // Donations Chart (Bar)
+                    const donationsCtx = document.getElementById('donationsChart').getContext('2d');
+                    new Chart(donationsCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(result.donations.by_food_type),
+                            datasets: [{
+                                label: 'Number of Donations',
+                                data: Object.values(result.donations.by_food_type),
+                                backgroundColor: [
+                                    'rgba(255, 99, 132, 0.7)',
+                                    'rgba(54, 162, 235, 0.7)',
+                                    'rgba(255, 206, 86, 0.7)',
+                                    'rgba(75, 192, 192, 0.7)',
+                                    'rgba(153, 102, 255, 0.7)'
+                                ],
+                                borderColor: [
+                                    'rgba(255, 99, 132, 1)',
+                                    'rgba(54, 162, 235, 1)',
+                                    'rgba(255, 206, 86, 1)',
+                                    'rgba(75, 192, 192, 1)',
+                                    'rgba(153, 102, 255, 1)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Needs Chart (Pie)
+                    const needsCtx = document.getElementById('needsChart').getContext('2d');
+                    new Chart(needsCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: Object.keys(result.needs.by_urgency).map(u => `Urgency ${u}`),
+                            datasets: [{
+                                data: Object.values(result.needs.by_urgency),
+                                backgroundColor: [
+                                    'rgba(54, 162, 235, 0.7)',
+                                    'rgba(255, 206, 86, 0.7)',
+                                    'rgba(255, 99, 132, 0.7)'
+                                ],
+                                borderColor: [
+                                    'rgba(54, 162, 235, 1)',
+                                    'rgba(255, 206, 86, 1)',
+                                    'rgba(255, 99, 132, 1)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+        
+        // Load matches
+        async function loadMatches() {
+            try {
+                const tbody = document.getElementById('matches-table-body');
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center">Loading matches...</td></tr>';
+                
+                const response = await fetch('/api/match');
+                const result = await response.json();
+                
+                if (result.success) {
+                    tbody.innerHTML = '';
+                    
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="10" class="text-center">No matches found</td></tr>';
+                    } else {
+                        result.data.forEach(match => {
+                            const row = `
+                                <tr>
+                                    <td>${match.need_id}</td>
+                                    <td>${match.need_org}</td>
+                                    <td>${match.need_description}</td>
+                                    <td>${match.people_count}</td>
+                                    <td><strong>${match.priority_score.toFixed(2)}</strong></td>
+                                    <td>${match.donation_id}</td>
+                                    <td>${match.donor_name}</td>
+                                    <td>${match.food_type}</td>
+                                    <td>${match.quantity_kg}</td>
+                                    <td>${(match.freshness * 100).toFixed(0)}%</td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        });
+                        
+                        // Show match statistics
+                        document.getElementById('match-stats').style.display = 'block';
+                        document.getElementById('match-summary').innerHTML = `
+                            <strong>Total Matches:</strong> ${result.total_matches}<br>
+                            <strong>Allocated Donations:</strong> ${result.allocated_donations} / ${result.total_donations}<br>
+                            <strong>Allocation Rate:</strong> ${result.allocation_rate}
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading matches:', error);
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger">Error loading matches</td></tr>';
+            }
+        }
+        
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDonations();
+            loadNeeds();
+            loadStatistics();
+        });
+    </script>
+</body>
+</html>

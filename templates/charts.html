@@ -1,0 +1,16 @@
+<h2>Donation Statistics</h2>
+<canvas id="donationChart" width="400" height="200"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('/api/donations')
+.then(res => res.json())
+.then(data => {
+    const types = {};
+    data.forEach(d => { types[d.food_type] = (types[d.food_type]||0) + parseFloat(d.quantity_kg) });
+    new Chart(document.getElementById('donationChart'), {
+        type: 'bar',
+        data: { labels: Object.keys(types), datasets:[{label:'Quantity kg', data: Object.values(types), backgroundColor:'green'}] },
+    });
+});
+</script>

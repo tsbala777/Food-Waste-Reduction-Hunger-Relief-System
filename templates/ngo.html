@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Dashboard - FoodLoop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 30px;
+        }
+        .priority-badge {
+            font-size: 1.1rem;
+            padding: 8px 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4">🏢 NGO Dashboard</h1>
+                    <p class="lead">Submit needs and help connect those in need with food resources</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/" class="btn btn-light btn-lg">🏠 Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container mb-5">
+        <!-- Need Submission Form -->
+        <div class="row mb-5">
+            <div class="col-md-8 mx-auto">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">📝 Submit Need Request</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="need-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="org-name" class="form-label">Organization Name *</label>
+                                    <input type="text" class="form-control" id="org-name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="need-description" class="form-label">Need Description *</label>
+                                    <select class="form-select" id="need-description" required>
+                                        <option value="">Select need type...</option>
+                                        <option value="Vegetables">Vegetables</option>
+                                        <option value="Fruits">Fruits</option>
+                                        <option value="Dairy">Dairy</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Bread">Bread</option>
+                                        <option value="Food for families">Food for families (any type)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="people-count" class="form-label">Number of People *</label>
+                                    <input type="number" class="form-control" id="people-count" min="1" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="urgency" class="form-label">Urgency Level *</label>
+                                    <select class="form-select" id="urgency" required>
+                                        <option value="">Select urgency...</option>
+                                        <option value="1">1 - Low</option>
+                                        <option value="2">2 - Medium</option>
+                                        <option value="3">3 - High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="latitude" class="form-label">Latitude *</label>
+                                    <input type="number" class="form-control" id="latitude" step="0.000001" value="12.9716" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="longitude" class="form-label">Longitude *</label>
+                                    <input type="number" class="form-control" id="longitude" step="0.000001" value="77.5946" required>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <small>📍 <strong>Location:</strong> Bangalore coordinates are pre-filled. Adjust if needed.</small>
+                            </div>
+                            
+                            <div id="form-alert" class="alert" style="display:none;"></div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <span id="submit-text">Submit Need Request</span>
+                                <span id="submit-spinner" class="spinner-border spinner-border-sm ms-2" style="display:none;"></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Needs Table with Priority Scores -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="mb-0">🆘 All Needs with Priority Scores</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Timestamp</th>
+                                        <th>Organization</th>
+                                        <th>Need Description</th>
+                                        <th>People Count</th>
+                                        <th>Urgency</th>
+                                        <th>Priority Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="needs-table-body">
+                                    <tr><td colspan="7" class="text-center">Loading needs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <button class="btn btn-outline-success" onclick="loadNeeds()">
+                                🔄 Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Priority Heatmap -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h3 class="mb-0">🗺️ Priority Heatmap</h3>
+                    </div>
+                    <div class="card-body">
+                        <iframe id="heatmap-frame" src="/ngo/heatmap" style="width:100%; height:600px; border:none;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load all needs with priority scores
+        async function loadNeeds() {
+            try {
+                const response = await fetch('/api/needs');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const tbody = document.getElementById('needs-table-body');
+                    tbody.innerHTML = '';
+                    
+                    if (result.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No needs submitted yet</td></tr>';
+                    } else {
+                        // Sort by priority score (descending)
+                        const needs = result.data.sort((a, b) => b.priority_score - a.priority_score);
+                        
+                        needs.forEach(need => {
+                            // Determine urgency badge color
+                            const urgencyBadge = need.urgency === 3 ? 'danger' : 
+                                               need.urgency === 2 ? 'warning' : 'info';
+                            
+                            // Determine priority badge color
+                            let priorityBadge = 'success';
+                            if (need.priority_score > 200) {
+                                priorityBadge = 'danger';
+                            } else if (need.priority_score > 100) {
+                                priorityBadge = 'warning';
+                            }
+                            
+                            const row = `
+                                <tr>
+                                    <td><strong>${need.id}</strong></td>
+                                    <td>${need.timestamp}</td>
+                                    <td>${need.org_name}</td>
+                                    <td>${need.need_description}</td>
+                                    <td><span class="badge bg-secondary">${need.people_count} people</span></td>
+                                    <td><span class="badge bg-${urgencyBadge}">Level ${need.urgency}</span></td>
+                                    <td><span class="badge bg-${priorityBadge} priority-badge">${need.priority_score.toFixed(2)}</span></td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading needs:', error);
+                document.getElementById('needs-table-body').innerHTML = 
+                    '<tr><td colspan="7" class="text-center text-danger">Error loading needs</td></tr>';
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('need-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const submitText = document.getElementById('submit-text');
+            const submitSpinner = document.getElementById('submit-spinner');
+            const formAlert = document.getElementById('form-alert');
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitSpinner.style.display = 'inline-block';
+            formAlert.style.display = 'none';
+            
+            // Gather form data
+            const needData = {
+                org_name: document.getElementById('org-name').value,
+                need_description: document.getElementById('need-description').value,
+                people_count: parseInt(document.getElementById('people-count').value),
+                urgency: parseInt(document.getElementById('urgency').value),
+                lat: parseFloat(document.getElementById('latitude').value),
+                lon: parseFloat(document.getElementById('longitude').value)
+            };
+            
+            try {
+                const response = await fetch('/api/need', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(needData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Show success message with priority score
+                    formAlert.className = 'alert alert-success';
+                    formAlert.innerHTML = `
+                        ✅ ${result.message}<br>
+                        <strong>Priority Score:</strong> ${result.data.priority_score.toFixed(2)}
+                    `;
+                    formAlert.style.display = 'block';
+                    
+                    // Reset form
+                    e.target.reset();
+                    
+                    // Reload needs table and heatmap
+                    loadNeeds();
+                    document.getElementById('heatmap-frame').src = '/ngo/heatmap?' + new Date().getTime();
+                    
+                    // Scroll to table
+                    setTimeout(() => {
+                        document.getElementById('needs-table-body').scrollIntoView({ 
+                            behavior: 'smooth' 
+                        });
+                    }, 500);
+                } else {
+                    // Show error message
+                    formAlert.className = 'alert alert-danger';
+                    formAlert.textContent = '❌ Error: ' + result.error;
+                    formAlert.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error submitting need:', error);
+                formAlert.className = 'alert alert-danger';
+                formAlert.textContent = '❌ Error submitting need. Please try again.';
+                formAlert.style.display = 'block';
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitSpinner.style.display = 'none';
+            }
+        });
+        
+        // Load needs on page load
+        window.addEventListener('DOMContentLoaded', loadNeeds);
+    </script>
+</body>
+</html>

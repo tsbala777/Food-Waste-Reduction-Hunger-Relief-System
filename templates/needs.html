@@ -1,0 +1,15 @@
+<h2>Needs & Priority Scores</h2>
+<div id="needs-list"></div>
+
+<script>
+fetch('/api/needs')
+.then(res => res.json())
+.then(data => {
+    const container = document.getElementById('needs-list');
+    data.forEach(n => {
+        const div = document.createElement('div');
+        div.innerText = `${n.org_name}: ${n.need_description} | Priority Score: ${n.priority_score.toFixed(2)}`;
+        container.appendChild(div);
+    });
+});
+</script>
