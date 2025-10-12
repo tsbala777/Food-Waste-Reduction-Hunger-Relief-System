@@ -1,4 +1,4 @@
-# Food Waste Reduction & Hunger Relief System
+# FoodLoop - Food Waste Reduction & Hunger Relief System
 
 ### Overview
 A data-driven system built for **IBM Z Hackathon** that predicts high-demand food zones using machine learning and facilitates food redistribution via Flask API.
