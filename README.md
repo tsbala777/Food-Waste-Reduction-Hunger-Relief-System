@@ -2,7 +2,7 @@
 
 A comprehensive Flask web application that connects food donors with organizations helping people in need, using machine learning to prioritize distribution.
 
-## 🌟 Features
+## Features
 
 ### Admin Dashboard
 - View all donations and needs
@@ -23,7 +23,7 @@ A comprehensive Flask web application that connects food donors with organizatio
 - Priority heatmap for needs distribution
 - Sort by priority levels
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 Food-Waste-Reduction-Hunger-Relief-System/
@@ -52,7 +52,7 @@ Food-Waste-Reduction-Hunger-Relief-System/
         └── utils.js           # Utility functions
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Python 3.8 or higher
@@ -62,8 +62,8 @@ Food-Waste-Reduction-Hunger-Relief-System/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/Food-Waste-Reduction-Hunger-Relief-System.git
-   cd Food-Waste-Reduction-Hunger-Relief-System
+   git clone https://github.com/yourusername/FoodLoop.git
+   cd FoodLoop
    ```
 
 2. **Install dependencies**
@@ -123,78 +123,47 @@ curl -X POST http://localhost:5000/api/need \
   }'
 ```
 
-## 🤖 Machine Learning Model
+# 🤖Machine Learning Model
 
 The system uses a **RandomForestClassifier** (`priority_model.pkl`) to predict priority scores for needs based on:
 - Number of people affected
-- Urgency level (1-3)
+FoodLoop — Food Waste Reduction & Hunger Relief
 
-The model is loaded at startup and used to calculate priority scores for each need request.
+A compact, production-minded Flask app that connects food donors with NGOs and uses a trained model to prioritize urgent needs. This README is tailored for hackathon judges: it highlights goals, architecture, how to run the app quickly, the core ML idea, and how we validated the approach.
 
-## 📈 Data Schema
+## Why this matters
+- Reduce edible food waste by matching donations to verified needs.
+- Prioritize distribution to high-impact, high-urgency requests.
+- Simple, deployable stack that demonstrates data-driven social impact.
 
-### Donations (donations.csv)
-| Column | Type | Description |
-|--------|------|-------------|
-| id | String | Unique donation ID |
-| timestamp | DateTime | Donation timestamp |
-| name | String | Donor name |
-| food_type | String | Type of food |
-| quantity_kg | Float | Quantity in kilograms |
-| lat | Float | Latitude |
-| lon | Float | Longitude |
-| freshness | Float | Freshness score (0-1) |
+## Repository at-a-glance
+- app.py — Flask application and route registration
+- api_routes.py — JSON API endpoints used by frontend and integrations
+- models.py — SQLAlchemy models and DB initialization
+- data/ — sample CSVs: `donations.csv`, `needs.csv`
+- model/priority_model.pkl — trained priority model (RandomForest)
+- templates/ + static/ — UI (Bootstrap, Chart.js, Folium heatmap)
 
-### Needs (needs.csv)
-| Column | Type | Description |
-|--------|------|-------------|
-| id | String | Unique need ID |
-| timestamp | DateTime | Need timestamp |
-| org_name | String | Organization name |
-| need_description | String | Description of need |
-| people_count | Integer | Number of people |
-| urgency | Integer | Urgency level (1-3) |
-| lat | Float | Latitude |
-| lon | Float | Longitude |
+## Core features (concise)
+- Donor portal: submit donations with location, quantity and freshness
+- NGO portal: submit needs (people_count, urgency) and receive a priority score
+- Admin: dashboards, charts and a heatmap to visualize demand and supply
+- API: simple JSON endpoints for donations, needs, matches and stats
+- ML: a RandomForest model that predicts priority for needs (packaged at `model/priority_model.pkl`)
 
-## 🎨 Technologies Used
+## API (examples)
+- GET /api/donations — returns all donations
+- GET /api/needs — returns needs with priority score
+- POST /api/donate — submit donation
+- POST /api/need — submit need
+- GET /api/match — returns suggested matches
 
-- **Backend:** Flask 3.0, Python 3.8+
-- **Frontend:** Bootstrap 5, Chart.js, Folium
-- **Data:** Pandas, NumPy
-- **ML:** Scikit-learn, Joblib
-- **Mapping:** Folium (OpenStreetMap)
-- **Charts:** Chart.js
+Example: submit a need (curl)
 
-## 🔒 Production Deployment
+    curl -X POST http://localhost:5000/api/need -H "Content-Type: application/json" -d "{\"org_name\":\"Care Foundation\",\"need_description\":\"Rice\",\"people_count\":100,\"urgency\":3,\"lat\":12.97,\"lon\":77.59}"
 
-For production deployment with Gunicorn:
-
-```bash
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
-```
-
-## 📝 License
-
-This project is licensed under the MIT License.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 👥 Authors
-
-- Your Name - Initial work
-
-## 🙏 Acknowledgments
-
-- Sample data generated for Bangalore region
-- ML model trained on synthetic data
-- Bootstrap for responsive design
-- Chart.js for data visualization
-- Folium for interactive maps
-
----
-
-**Made with ❤️ for reducing food waste and fighting hunger**
-A data-driven system built for **IBM Z Hackathon** that predicts high-demand food zones using machine learning and facilitates food redistribution via Flask API.
+## Machine learning summary
+- Model: scikit-learn RandomForestClassifier saved as `model/priority_model.pkl`.
+- Input features used in this demo: people_count, urgency (and optionally engineered spatial/time features).
+- Output: a discrete or scaled priority score used to sort/visualize needs.
+- Notes: model in the repo is a demo trained on synthetic data. For production, retrain with real labels, add cross-validation, feature importance tracking, and clear performance metrics..
